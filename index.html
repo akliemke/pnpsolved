@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P = NP já foi resolvido?</title>
+  <meta name="description" content="Não. O problema P vs NP continua em aberto.">
+  <meta property="og:title" content="P = NP já foi resolvido?">
+  <meta property="og:description" content="Não. O problema P vs NP continua em aberto.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --fg: #1c1917;
+      --muted: #57534e;
+      --accent: #b91c1c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0a09;
+        --fg: #f5f5f4;
+        --muted: #a8a29e;
+        --accent: #f87171;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+    }
+    main { max-width: 40rem; }
+    h1 {
+      font-size: clamp(1.25rem, 4vw, 1.75rem);
+      font-weight: 500;
+      color: var(--muted);
+      margin: 0 0 0.5rem;
+    }
+    .answer {
+      font-size: clamp(5rem, 22vw, 10rem);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--accent);
+      margin: 0 0 1.5rem;
+      letter-spacing: -0.04em;
+    }
+    p { font-size: clamp(1rem, 2.5vw, 1.15rem); line-height: 1.6; margin: 0 0 1rem; }
+    time { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tz { color: var(--muted); font-size: 0.9rem; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>P = NP já foi resolvido?</h1>
+    <div class="answer">Não.</div>
+    <p id="msg">
+      Até <time id="now"></time>, o problema P vs NP continua em aberto — um dos
+      <a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">Problemas do Milênio</a>
+      do Clay Mathematics Institute, com prêmio de US$ 1 milhão ainda não reclamado.
+    </p>
+    <noscript>
+      <p>O problema P vs NP continua em aberto — um dos Problemas do Milênio do Clay Mathematics Institute, com prêmio de US$ 1 milhão ainda não reclamado.</p>
+      <style>#msg { display: none; }</style>
+    </noscript>
+    <p class="tz" id="tz"></p>
+  </main>
+  <script>
+    const nowEl = document.getElementById('now');
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeStyle: 'medium' });
+    function tick() {
+      const d = new Date();
+      nowEl.dateTime = d.toISOString();
+      nowEl.textContent = fmt.format(d);
+    }
+    tick();
+    setInterval(tick, 1000);
+    if (tz) document.getElementById('tz').textContent = 'Fuso horário: ' + tz;
+  </script>
+</body>
+</html>

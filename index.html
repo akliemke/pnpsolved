@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P = NP já foi resolvido?</title>
-  <meta name="description" content="Não. O problema P vs NP continua em aberto.">
-  <meta property="og:title" content="P = NP já foi resolvido?">
-  <meta property="og:description" content="Não. O problema P vs NP continua em aberto.">
+  <title>P = NP já foi resolvido? · Has P = NP been solved?</title>
+  <meta name="description" content="Não. O problema P vs NP continua em aberto. · No. The P vs NP problem remains open.">
+  <meta property="og:title" content="P = NP já foi resolvido? · Has P = NP been solved?">
+  <meta property="og:description" content="Não. O problema P vs NP continua em aberto. · No. The P vs NP problem remains open.">
   <meta property="og:type" content="website">
   <style>
     :root {
@@ -54,35 +54,111 @@
     time { font-weight: 600; font-variant-numeric: tabular-nums; }
     .tz { color: var(--muted); font-size: 0.9rem; }
     a { color: inherit; }
+    .lang {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 4px;
+    }
+    .lang button {
+      font: inherit;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .lang button[aria-pressed="true"] {
+      color: var(--fg);
+      border-color: var(--muted);
+    }
   </style>
 </head>
 <body>
+  <nav class="lang" aria-label="Idioma / Language">
+    <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </nav>
   <main>
-    <h1>P = NP já foi resolvido?</h1>
-    <div class="answer">Não.</div>
-    <p id="msg">
-      Até <time id="now"></time>, o problema P vs NP continua em aberto — um dos
-      <a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">Problemas do Milênio</a>
-      do Clay Mathematics Institute, com prêmio de US$ 1 milhão ainda não reclamado.
-    </p>
+    <h1 id="question">P = NP já foi resolvido?</h1>
+    <div class="answer" id="answer">Não.</div>
+    <p id="msg"></p>
     <noscript>
       <p>O problema P vs NP continua em aberto — um dos Problemas do Milênio do Clay Mathematics Institute, com prêmio de US$ 1 milhão ainda não reclamado.</p>
-      <style>#msg { display: none; }</style>
+      <p>The P vs NP problem remains open — one of the Clay Mathematics Institute's Millennium Prize Problems, with its $1 million prize still unclaimed.</p>
     </noscript>
     <p class="tz" id="tz"></p>
   </main>
   <script>
-    const nowEl = document.getElementById('now');
+    const CLAY = 'https://www.claymath.org/millennium-problems/';
+    const STRINGS = {
+      pt: {
+        htmlLang: 'pt-BR',
+        title: 'P = NP já foi resolvido?',
+        question: 'P = NP já foi resolvido?',
+        answer: 'Não.',
+        msg: 'Até <time id="now"></time>, o problema P vs NP continua em aberto — um dos ' +
+          `<a href="${CLAY}" target="_blank" rel="noopener">Problemas do Milênio</a> ` +
+          'do Clay Mathematics Institute, com prêmio de US$ 1 milhão ainda não reclamado.',
+        tz: 'Fuso horário: '
+      },
+      en: {
+        htmlLang: 'en',
+        title: 'Has P = NP been solved?',
+        question: 'Has P = NP been solved?',
+        answer: 'No.',
+        msg: 'As of <time id="now"></time>, the P vs NP problem remains open — one of the ' +
+          `Clay Mathematics Institute's <a href="${CLAY}" target="_blank" rel="noopener">Millennium Prize Problems</a>, ` +
+          'with its $1 million prize still unclaimed.',
+        tz: 'Time zone: '
+      }
+    };
+
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeStyle: 'medium' });
+    let fmt;
+
     function tick() {
+      const el = document.getElementById('now');
       const d = new Date();
-      nowEl.dateTime = d.toISOString();
-      nowEl.textContent = fmt.format(d);
+      el.dateTime = d.toISOString();
+      el.textContent = fmt.format(d);
     }
-    tick();
+
+    function setLang(lang) {
+      const s = STRINGS[lang];
+      document.documentElement.lang = s.htmlLang;
+      document.title = s.title;
+      document.getElementById('question').textContent = s.question;
+      document.getElementById('answer').textContent = s.answer;
+      document.getElementById('msg').innerHTML = s.msg;
+      document.getElementById('tz').textContent = tz ? s.tz + tz : '';
+      document.querySelectorAll('.lang button').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+      fmt = new Intl.DateTimeFormat(s.htmlLang, { dateStyle: 'full', timeStyle: 'medium' });
+      tick();
+      const url = new URL(location.href);
+      url.searchParams.set('lang', lang);
+      history.replaceState(null, '', url);
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+    }
+
+    function initialLang() {
+      const param = new URLSearchParams(location.search).get('lang');
+      if (param in STRINGS) return param;
+      try {
+        const saved = localStorage.getItem('lang');
+        if (saved in STRINGS) return saved;
+      } catch (e) {}
+      return (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+    }
+
+    document.querySelectorAll('.lang button').forEach(b =>
+      b.addEventListener('click', () => setLang(b.dataset.lang)));
+    setLang(initialLang());
     setInterval(tick, 1000);
-    if (tz) document.getElementById('tz').textContent = 'Fuso horário: ' + tz;
   </script>
 </body>
 </html>
